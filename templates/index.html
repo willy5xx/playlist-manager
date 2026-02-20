@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dev Control Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #fff;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 0;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: #2a2a2a;
+            color: #aaa;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: #333;
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .status-bar {
+            background: #2a2a2a;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+        }
+
+        .status-bar.success {
+            background: #1e4620;
+            color: #4caf50;
+        }
+
+        .status-bar.error {
+            background: #4a1e1e;
+            color: #f44336;
+        }
+
+        .section {
+            background: #2a2a2a;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .upload-form {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .form-group.full-width {
+            width: 100%;
+        }
+
+        input[type="file"] {
+            padding: 8px 12px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: #e0e0e0;
+            cursor: pointer;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        input[type="url"],
+        select {
+            padding: 8px 12px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: #e0e0e0;
+            width: 100%;
+        }
+
+        input[type="number"] {
+            width: 120px;
+        }
+
+        button {
+            padding: 8px 20px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #357abd;
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        button.btn-danger {
+            background: #e74c3c;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        button.btn-danger:hover {
+            background: #c0392b;
+        }
+
+        button.btn-success {
+            background: #27ae60;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        button.btn-success:hover {
+            background: #219a52;
+        }
+
+        button.btn-small {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #1a1a1a;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #333;
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #333;
+        }
+
+        tbody tr.dragging {
+            opacity: 0.5;
+        }
+
+        tbody tr.drag-over {
+            border-top: 2px solid #4a90e2;
+        }
+
+        td {
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        .preview {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            background: #1a1a1a;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .type-badge.video {
+            background: #3498db;
+            color: white;
+        }
+
+        .type-badge.image {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .drag-handle {
+            color: #666;
+            cursor: grab;
+            font-size: 18px;
+            user-select: none;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .available-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .available-header h2 {
+            margin-bottom: 0;
+        }
+
+        .available-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .available-card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .available-card .preview {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .available-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .available-card-info .filename {
+            font-size: 12px;
+            color: #ccc;
+            word-break: break-all;
+        }
+
+        .available-card-info .type {
+            margin-top: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 16px;
+        }
+
+        .feature-card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .feature-card label {
+            display: block;
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .feature-card .feature-name {
+            font-size: 14px;
+            color: #fff;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .feature-card .feature-desc {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .feature-card .feature-input {
+            display: flex;
+            gap: 8px;
+        }
+
+        .feature-card input,
+        .feature-card select {
+            flex: 1;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .product-card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .product-card-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background: #222;
+        }
+
+        .product-card-body {
+            padding: 16px;
+        }
+
+        .product-card-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .product-card-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .product-card-price {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a90e2;
+        }
+
+        .product-card-stock {
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .product-card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #444;
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: #4a90e2;
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .price-input {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .price-input span {
+            color: #aaa;
+        }
+
+        .price-input input {
+            width: 80px;
+        }
+
+        .cursor-move {
+            cursor: move;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dev Control Panel</h1>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('playlist')">Playlist</button>
+            <button class="tab-btn" onclick="switchTab('features')">Machine Features</button>
+            <button class="tab-btn" onclick="switchTab('pricing')">Pricing</button>
+            <button class="tab-btn" onclick="switchTab('products')">Products</button>
+        </div>
+
+        <div id="statusBar" class="status-bar">
+            Ready
+        </div>
+
+        <!-- PLAYLIST TAB -->
+        <div id="tab-playlist" class="tab-content active">
+            <div class="section">
+                <h2>Add Media</h2>
+                <form id="uploadForm" class="upload-form">
+                    <div class="form-group">
+                        <label for="fileInput">Select File</label>
+                        <input type="file" id="fileInput" accept=".mp4,.jpg,.jpeg,.png,.webp" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="durationInput">Duration (seconds)</label>
+                        <input type="number" id="durationInput" min="1" max="300" value="10" required>
+                    </div>
+                    <button type="submit" id="uploadBtn">Add to Playlist</button>
+                </form>
+            </div>
+
+            <div id="availableSection" class="section" style="display: none;">
+                <div class="available-header">
+                    <h2>Available Files (not in playlist)</h2>
+                    <button id="addAllBtn" class="btn-success" onclick="addAllAvailable()">Add All to Playlist</button>
+                </div>
+                <div id="availableContainer"></div>
+            </div>
+
+            <div class="section">
+                <h2>Current Playlist</h2>
+                <div id="playlistContainer">
+                    <div class="loading">Loading playlist...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEATURES TAB -->
+        <div id="tab-features" class="tab-content">
+            <div class="section">
+                <h2>Machine Features</h2>
+                <p style="color: #888; margin-bottom: 20px;">Configure vending machine behavior and settings. Changes take effect after cache refresh.</p>
+                <div id="featuresContainer">
+                    <div class="loading">Loading features...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRICING TAB -->
+        <div id="tab-pricing" class="tab-content">
+            <div class="section">
+                <h2>Product Pricing</h2>
+                <p style="color: #888; margin-bottom: 20px;">Update product selling prices. Changes take effect after cache refresh.</p>
+                <div id="pricingContainer">
+                    <div class="loading">Loading prices...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTS TAB -->
+        <div id="tab-products" class="tab-content">
+            <div class="section">
+                <h2>Products</h2>
+                <p style="color: #888; margin-bottom: 20px;">View and manage product stock levels.</p>
+                <div id="productsContainer">
+                    <div class="loading">Loading products...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let playlist = [];
+        let draggedItem = null;
+        let features = [];
+        let prices = [];
+        let products = [];
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            if (tabName === 'features' && features.length === 0) {
+                loadFeatures();
+            } else if (tabName === 'pricing' && prices.length === 0) {
+                loadPrices();
+            } else if (tabName === 'products' && products.length === 0) {
+                loadProducts();
+            }
+        }
+
+        // Load playlist on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPlaylist();
+            loadAvailableFiles();
+        });
+
+        // Upload form handler
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('fileInput');
+            const durationInput = document.getElementById('durationInput');
+            const uploadBtn = document.getElementById('uploadBtn');
+            
+            if (!fileInput.files.length) {
+                showStatus('Please select a file', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('duration', durationInput.value);
+            
+            uploadBtn.disabled = true;
+            showStatus('Uploading...', '');
+            
+            try {
+                const response = await fetch('/api/playlist/add', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus(data.message || 'Successfully added to playlist', 'success');
+                    fileInput.value = '';
+                    durationInput.value = '10';
+                    loadPlaylist();
+                } else {
+                    showStatus(data.error || 'Failed to add media', 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            } finally {
+                uploadBtn.disabled = false;
+            }
+        });
+
+        // Load playlist
+        async function loadPlaylist() {
+            try {
+                const response = await fetch('/api/playlist');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    playlist = data.items;
+                    renderPlaylist();
+                } else {
+                    showStatus('Error loading playlist: ' + (data.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Render playlist table
+        function renderPlaylist() {
+            const container = document.getElementById('playlistContainer');
+            
+            if (playlist.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                        </svg>
+                        <p>No items in playlist</p>
+                        <p style="font-size: 13px; margin-top: 8px;">Upload a video or image to get started</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;"></th>
+                            <th style="width: 60px;">Order</th>
+                            <th style="width: 80px;">Preview</th>
+                            <th>Filename</th>
+                            <th style="width: 100px;">Type</th>
+                            <th style="width: 120px;">Duration</th>
+                            <th style="width: 100px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="playlistBody">
+                        ${playlist.map((item, index) => `
+                            <tr draggable="true" data-playlist-item-id="${item.playlistItemId}" data-index="${index}" class="cursor-move">
+                                <td><span class="drag-handle">☰</span></td>
+                                <td>${item.order + 1}</td>
+                                <td>
+                                    ${item.type === 'VIDEO' 
+                                        ? `<video class="preview" src="/media/${item.filename}" muted></video>`
+                                        : `<img class="preview" src="/media/${item.filename}" alt="${item.filename}">`
+                                    }
+                                </td>
+                                <td>${item.filename}</td>
+                                <td><span class="type-badge ${item.type.toLowerCase()}">${item.type}</span></td>
+                                <td>${item.durationSeconds}s</td>
+                                <td>
+                                    <button class="btn-danger" onclick="removeItem('${item.filename}')">Remove</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            addDragAndDropListeners();
+        }
+
+        // Add drag and drop event listeners
+        function addDragAndDropListeners() {
+            const rows = document.querySelectorAll('#playlistBody tr');
+            
+            rows.forEach(row => {
+                row.addEventListener('dragstart', handleDragStart);
+                row.addEventListener('dragover', handleDragOver);
+                row.addEventListener('drop', handleDrop);
+                row.addEventListener('dragend', handleDragEnd);
+                row.addEventListener('dragenter', handleDragEnter);
+                row.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+
+        function handleDragStart(e) {
+            draggedItem = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.innerHTML);
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDragEnter(e) {
+            if (this !== draggedItem) {
+                this.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            
+            if (draggedItem !== this) {
+                const draggedIndex = parseInt(draggedItem.dataset.index);
+                const targetIndex = parseInt(this.dataset.index);
+                
+                const item = playlist.splice(draggedIndex, 1)[0];
+                playlist.splice(targetIndex, 0, item);
+                
+                savePlaylistOrder();
+            }
+            
+            return false;
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            document.querySelectorAll('#playlistBody tr').forEach(row => {
+                row.classList.remove('drag-over');
+            });
+        }
+
+        async function savePlaylistOrder() {
+            const items = playlist.map((item, index) => ({
+                playlistItemId: item.playlistItemId,
+                order: index
+            }));
+            
+            try {
+                const response = await fetch('/api/playlist/reorder', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ items })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus('Playlist reordered', 'success');
+                    loadPlaylist();
+                } else {
+                    showStatus('Error reordering: ' + (data.error || 'Unknown error'), 'error');
+                    loadPlaylist();
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+                loadPlaylist();
+            }
+        }
+
+        async function removeItem(filename) {
+            if (!confirm(`Remove "${filename}" from playlist?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/playlist/${filename}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus(data.message || 'Successfully removed from playlist', 'success');
+                    loadPlaylist();
+                } else {
+                    showStatus(data.error || 'Failed to remove media', 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function loadAvailableFiles() {
+            try {
+                const response = await fetch('/api/available-files');
+                const data = await response.json();
+
+                const section = document.getElementById('availableSection');
+                const container = document.getElementById('availableContainer');
+
+                if (response.ok && data.items.length > 0) {
+                    section.style.display = 'block';
+                    container.innerHTML = `
+                        <div class="available-grid">
+                            ${data.items.map(item => `
+                                <div class="available-card">
+                                    ${item.type === 'VIDEO'
+                                        ? `<video class="preview" src="/media/${item.filename}" muted></video>`
+                                        : `<img class="preview" src="/media/${item.filename}" alt="${item.filename}">`
+                                    }
+                                    <div class="available-card-info">
+                                        <div class="filename">${item.filename}</div>
+                                        <div class="type"><span class="type-badge ${item.type.toLowerCase()}">${item.type}</span></div>
+                                    </div>
+                                    <button class="btn-success" onclick="addExisting('${item.filename}')">Add</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    section.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading available files:', error);
+            }
+        }
+
+        async function addExisting(filename) {
+            showStatus(`Adding ${filename}...`, '');
+            try {
+                const response = await fetch('/api/playlist/add-existing', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename: filename, duration: 10 })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    showStatus(data.message || 'Added to playlist', 'success');
+                    loadPlaylist();
+                    loadAvailableFiles();
+                } else {
+                    showStatus(data.error || 'Failed to add', 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function addAllAvailable() {
+            const btn = document.getElementById('addAllBtn');
+            btn.disabled = true;
+            showStatus('Adding all files to playlist...', '');
+
+            try {
+                const response = await fetch('/api/available-files');
+                const data = await response.json();
+
+                if (!response.ok || !data.items.length) {
+                    showStatus('No available files to add', 'error');
+                    btn.disabled = false;
+                    return;
+                }
+
+                let added = 0;
+                let errors = 0;
+                for (const item of data.items) {
+                    try {
+                        const res = await fetch('/api/playlist/add-existing', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ filename: item.filename, duration: 10 })
+                        });
+                        if (res.ok) {
+                            added++;
+                        } else {
+                            errors++;
+                        }
+                    } catch {
+                        errors++;
+                    }
+                }
+
+                const msg = `Added ${added} file(s) to playlist` + (errors ? `, ${errors} failed` : '');
+                showStatus(msg, errors ? 'error' : 'success');
+                loadPlaylist();
+                loadAvailableFiles();
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ============ FEATURES TAB ============
+        async function loadFeatures() {
+            const container = document.getElementById('featuresContainer');
+            container.innerHTML = '<div class="loading">Loading features...</div>';
+            
+            try {
+                const response = await fetch('/api/features');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    features = data.features;
+                    renderFeatures();
+                } else {
+                    container.innerHTML = `<div class="empty-state"><p>Error loading features: ${data.error}</p></div>`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="empty-state"><p>Error: ${error.message}</p></div>`;
+            }
+        }
+
+        function renderFeatures() {
+            const container = document.getElementById('featuresContainer');
+            
+            const featureConfig = {
+                'ecommstoreurl': { type: 'url', label: 'E-Commerce Store URL', desc: 'URL for QR code destination' },
+                'hidesoldoutproducts': { type: 'boolean', label: 'Hide Sold Out Products', desc: 'Hide products that are out of stock' },
+                'enablemockageverification': { type: 'boolean', label: 'Mock Age Verification', desc: 'Enable mock age verification for testing' },
+                'uiflow': { type: 'select', label: 'UI Flow', desc: 'UI flow type', options: ['PRODUCT_TAG_FLOW', 'CATEGORY_FLOW', 'DEFAULT'] },
+                'keypadsize': { type: 'select', label: 'Keypad Size', desc: 'Admin keypad size', options: ['small', 'medium', 'large'] },
+                'offline': { type: 'select', label: 'Offline Mode', desc: 'Machine offline status', options: ['off', 'on'] },
+                'isofflineallowed': { type: 'boolean', label: 'Allow Offline', desc: 'Allow machine to operate offline' },
+                'disablealtvend': { type: 'boolean', label: 'Disable Alt Vend', desc: 'Disable alternative vend logic' },
+                'transactioncallbackurl': { type: 'url', label: 'Transaction Callback URL', desc: 'URL for transaction callbacks' },
+            };
+            
+            if (features.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No features found</p></div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="feature-grid">
+                    ${features.map(f => {
+                        const config = featureConfig[f.name] || { type: 'text', label: f.name, desc: '' };
+                        return `
+                            <div class="feature-card">
+                                <div class="feature-name">${config.label}</div>
+                                <div class="feature-desc">${config.desc}</div>
+                                <div class="feature-input">
+                                    ${renderFeatureInput(f, config)}
+                                    <button class="btn-small" onclick="saveFeature('${f.name}')">Save</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderFeatureInput(feature, config) {
+            const id = `feature-${feature.name}`;
+            const value = feature.value || '';
+            
+            if (config.type === 'boolean') {
+                const checked = value === 'true' ? 'checked' : '';
+                return `<select id="${id}">
+                    <option value="true" ${value === 'true' ? 'selected' : ''}>Enabled</option>
+                    <option value="false" ${value === 'false' ? 'selected' : ''}>Disabled</option>
+                </select>`;
+            } else if (config.type === 'select') {
+                return `<select id="${id}">
+                    ${config.options.map(opt => `<option value="${opt}" ${value === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>`;
+            } else if (config.type === 'url') {
+                return `<input type="url" id="${id}" value="${value}" placeholder="https://...">`;
+            } else {
+                return `<input type="text" id="${id}" value="${value}">`;
+            }
+        }
+
+        async function saveFeature(name) {
+            const input = document.getElementById(`feature-${name}`);
+            const value = input.value;
+            
+            showStatus(`Saving ${name}...`, '');
+            
+            try {
+                const response = await fetch(`/api/features/${name}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus(`Saved ${name}`, 'success');
+                    const idx = features.findIndex(f => f.name === name);
+                    if (idx !== -1) features[idx].value = value;
+                } else {
+                    showStatus(data.error || 'Failed to save', 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+
+        // ============ PRICING TAB ============
+        async function loadPrices() {
+            const container = document.getElementById('pricingContainer');
+            container.innerHTML = '<div class="loading">Loading prices...</div>';
+            
+            try {
+                const response = await fetch('/api/prices');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    prices = data.prices;
+                    renderPrices();
+                } else {
+                    container.innerHTML = `<div class="empty-state"><p>Error loading prices: ${data.error}</p></div>`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="empty-state"><p>Error: ${error.message}</p></div>`;
+            }
+        }
+
+        function renderPrices() {
+            const container = document.getElementById('pricingContainer');
+            
+            if (prices.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No prices found</p></div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th style="width: 150px;">Selling Price</th>
+                            <th style="width: 150px;">Tax Rate (%)</th>
+                            <th style="width: 100px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${prices.map(p => `
+                            <tr>
+                                <td>${p.productName || 'Unknown Product'}</td>
+                                <td>
+                                    <div class="price-input">
+                                        <span>£</span>
+                                        <input type="number" step="0.01" min="0" id="price-${p.id}" value="${parseFloat(p.sellingPrice).toFixed(2)}">
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="number" step="0.1" min="0" max="100" id="tax-${p.id}" value="${p.taxRate || 0}">
+                                </td>
+                                <td>
+                                    <button class="btn-small btn-success" onclick="savePrice('${p.id}')">Save</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function savePrice(id) {
+            const priceInput = document.getElementById(`price-${id}`);
+            const taxInput = document.getElementById(`tax-${id}`);
+            const sellingPrice = parseFloat(priceInput.value);
+            const taxRate = parseFloat(taxInput.value);
+            
+            showStatus('Saving price...', '');
+            
+            try {
+                const response = await fetch(`/api/prices/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sellingPrice, taxRate })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus('Price saved', 'success');
+                } else {
+                    showStatus(data.error || 'Failed to save price', 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+
+        // ============ PRODUCTS TAB ============
+        async function loadProducts() {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = '<div class="loading">Loading products...</div>';
+            
+            try {
+                const response = await fetch('/api/products');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    products = data.products;
+                    renderProducts();
+                } else {
+                    container.innerHTML = `<div class="empty-state"><p>Error loading products: ${data.error}</p></div>`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="empty-state"><p>Error: ${error.message}</p></div>`;
+            }
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('productsContainer');
+            
+            if (products.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No products found</p></div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="product-grid">
+                    ${products.map(p => `
+                        <div class="product-card">
+                            <img class="product-card-image" src="/thumbnails/${p.thumbnail || ''}" alt="${p.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%23333%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2250%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23666%22>No Image</text></svg>'">
+                            <div class="product-card-body">
+                                <div class="product-card-name">${p.name}</div>
+                                <div class="product-card-info">
+                                    <div class="product-card-price">£${parseFloat(p.price).toFixed(2)}</div>
+                                    <div class="product-card-stock">Stock: ${p.stock}</div>
+                                </div>
+                                <div class="product-card-actions">
+                                    <input type="number" min="0" max="99" id="stock-${p.slotId}" value="${p.stock}" style="width: 60px;">
+                                    <button class="btn-small btn-success" onclick="updateStock('${p.slotId}')">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        async function updateStock(slotId) {
+            const stockInput = document.getElementById(`stock-${slotId}`);
+            const stock = parseInt(stockInput.value);
+            
+            showStatus('Updating stock...', '');
+            
+            try {
+                const response = await fetch(`/api/products/${slotId}/stock`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stock })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus('Stock updated', 'success');
+                    const idx = products.findIndex(p => p.slotId === slotId);
+                    if (idx !== -1) products[idx].stock = stock;
+                } else {
+                    showStatus(data.error || 'Failed to update stock', 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusBar = document.getElementById('statusBar');
+            statusBar.textContent = message;
+            statusBar.className = 'status-bar';
+            if (type) {
+                statusBar.classList.add(type);
+            }
+        }
+    </script>
+</body>
+</html>
